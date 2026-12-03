@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="210" viewBox="0 0 1040 210">
+  <defs>
+    <clipPath id="card"><rect width="1040" height="210" rx="20"/></clipPath>
+    <radialGradient id="light" cx="0.5" cy="0" r="0.8">
+      <stop offset="0" stop-color="#5943c0" stop-opacity="0.5"/><stop offset="1" stop-color="#5943c0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1040" height="210" fill="#111418"/>
+    <rect width="1040" height="210" fill="url(#light)"/>
+    <text x="520.0" y="54" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" letter-spacing="3.5" fill="#afa3ff">GET STARTED</text>
+    <text x="520.0" y="106" text-anchor="middle" font-family="'Source Serif 4', 'Iowan Old Style', Georgia, serif" font-size="40" letter-spacing="-0.8" fill="#f3efe6">See where AI fits in your business.</text>
+    <rect x="428.0" y="134" width="184" height="46" rx="23" fill="none" stroke="#afa3ff" stroke-width="2" transform-origin="520.0 157.0">
+      <animateTransform attributeName="transform" type="scale" values="1;1.18 1.5" dur="2.4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.8;0" dur="2.4s" repeatCount="indefinite"/></rect>
+    <rect x="428.0" y="134" width="184" height="46" rx="23" fill="#6957d8"/>
+    <text x="520.0" y="164" text-anchor="middle" font-family="Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff">Talk to us →</text>
+  </g>
+</svg>
