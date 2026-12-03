@@ -4,7 +4,6 @@ Copy is lumist-website's src/data/home.ts and products.ts, condensed; nothing he
 """
 import base64
 import math
-import random
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -49,18 +48,6 @@ TEAM = [
     ("garett-wilson", "Garett Wilson", "BACKEND SOFTWARE ENGINEER"),
 ]
 
-MARK = """<rect x="8" y="8" width="496" height="496" rx="104" fill="#5943C0"/>
-  <g transform="translate(84 35) scale(1.72)">
-    <path d="M45 10 L14 46 C10 51 8 57 8 64 L8 224 C8 234 14 242 24 242 L175 242 L147 222 C136 214 124 210 112 210 C80 210 50 215 14 227 C32 208 45 184 45 158 Z" fill="#FFFFFF"/>
-    {rays}
-  </g>"""
-RAYS = [
-    ("M14 227 Q77 142 145 83 Q106 162 14 227 Z", "#FFFFFF"),
-    ("M14 227 Q97 173 166 133 Q110 188 14 227 Z", "#D8D0FF"),
-    ("M14 227 Q96 190 178 168 Q106 208 14 227 Z", "#AFA3FF"),
-]
-
-
 def data_uri(path):
     return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode()
 
@@ -103,66 +90,117 @@ def title(x, y, text, t, size=38, anchor="middle"):
     return f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="{SERIF}" font-size="{size}" letter-spacing="-0.6" fill="{t["ink"]}">{escape(text)}</text>'
 
 
+# Mirrors lumist-website's homepage "value graph" (src/components/kit/Constellation.astro and
+# home.ts `constellation*`): same routes, seed positions, icons, cross-links and satellites, frozen at the seed
+# layout because an image can't run the force simulation.
+GRAPH = [
+    ("approach", "Approach", 150, 317, '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'),
+    ("products", "Products", 326, 86, '<path d="M12 3 20 7.5v9L12 21 4 16.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>'),
+    ("who", "Who we serve", 700, 134, '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.5-3.5 2.7-5.5 5.5-5.5s5 2 5.5 5.5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16 14c2.6-.2 4.3 1.4 4.8 4.5"/>'),
+    ("industries", "Client work", 846, 362, '<path d="M3.5 20V10l5 3V10l5 3V6.5h4V20z"/><path d="M3.5 20h17"/>'),
+    ("solutions", "Solutions", 826, 541, '<path d="M14.5 4.5a4.5 4.5 0 0 0-4.9 6.1L4 16.2V20h3.8l5.6-5.6a4.5 4.5 0 0 0 6.1-4.9l-2.7 2.7-2.6-.5-.5-2.6z"/>'),
+    ("insights", "Blog", 548, 581, '<path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/>'),
+    ("team", "Team", 238, 549, '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-4 3.4-6 7-6s6.3 2 7 6"/>'),
+]
+CROSS = [("approach", "products"), ("who", "industries"), ("industries", "solutions"), ("insights", "team")]
+SATELLITES = {"products": 3, "approach": 3, "who": 3, "solutions": 2}
+HEX_SIDE = 34
+
+
+def hexes(t, x0, w, h, cx, cy):
+    """The site's hex-field lattice, plus cells that light in a ripple out from the graph's centre."""
+    hh = math.sqrt(3) / 2 * HEX_SIDE
+    lattice, glow = [], []
+    for col in range(-1, int(w / (3 * HEX_SIDE)) + 2):
+        for row in range(-1, int(h / (2 * hh)) + 2):
+            for odd in (0, 1):
+                x, y = col * 3 * HEX_SIDE + odd * 1.5 * HEX_SIDE, row * 2 * hh + odd * hh
+                pts = " ".join(f"{x + HEX_SIDE * math.cos(math.pi / 3 * k):.1f},{y + HEX_SIDE * math.sin(math.pi / 3 * k):.1f}" for k in range(6))
+                lattice.append(f'<polygon points="{pts}"/>')
+                if x < x0 - 20:
+                    continue
+                d = math.hypot(x - cx, y - cy)
+                delay = d / 260
+                glow.append(
+                    f'<polygon points="{pts}" opacity="0"><animate attributeName="opacity" values="0;0.16;0" keyTimes="0;0.12;0.4" '
+                    f'dur="6s" begin="{delay:.2f}s" repeatCount="indefinite"/></polygon>'
+                )
+    return (f'<g fill="none" stroke="{t["ink"]}" stroke-opacity="0.035">{"".join(lattice)}</g>'
+            f'<g fill="#6957d8" mask="url(#hexfade)">{"".join(glow)}</g>')
+
+
+def value_graph(t, ox, oy, s):
+    pos = {k: (ox + x * s, oy + y * s) for k, _, x, y, _ in GRAPH}
+    cx, cy = ox + 500 * s, oy + 344 * s
+    edges, dots, nodes, sats = [], [], [], []
+
+    def edge(a, b, i, dashed=False):
+        (x1, y1), (x2, y2) = a, b
+        dash = ' stroke-dasharray="2 4"' if dashed else ""
+        edges.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{t["ink"] if not dashed else "#6957d8"}" stroke-opacity="{0.28 if not dashed else 0.7}" stroke-width="1.1"{dash}/>')
+        dur = 3.2 + (i % 4) * 0.6
+        dots.append(f'<circle r="{2.4 if dashed else 3}" fill="#6957d8"><animateMotion path="M{x1:.1f} {y1:.1f} L{x2:.1f} {y2:.1f}" dur="{dur:.1f}s" begin="{-i * 0.9:.1f}s" repeatCount="indefinite"/></circle>')
+
+    for i, (k, *_rest) in enumerate(GRAPH):
+        edge((cx, cy), pos[k], i)
+    for i, (a, b) in enumerate(CROSS):
+        edge(pos[a], pos[b], i + 7)
+    n = 0
+    for parent, count in SATELLITES.items():
+        px, py = pos[parent]
+        out = math.atan2(py - cy, px - cx)
+        for j in range(count):
+            a = out + (j - (count - 1) / 2) * 0.62
+            sx = min(max(px + math.cos(a) * 58, ox + 8), 1192)
+            sy = min(max(py + math.sin(a) * 58, 10), 310)
+            edge((px, py), (sx, sy), n, dashed=True)
+            sats.append(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="6.5" fill="{t["tile"]}" stroke="#6957d8" stroke-width="2"/>'
+                        f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="2.2" fill="#6957d8"><animate attributeName="r" values="1.6;2.8;1.6" dur="2.6s" begin="{-n * 0.4:.1f}s" repeatCount="indefinite"/></circle>')
+            n += 1
+    cycle = 1.3 * len(GRAPH)
+    halo = t["bg"]
+    for i, (k, label, *_r, icon) in enumerate(GRAPH):
+        x, y = pos[k]
+        r = 16
+        # Each route lights in turn, the way the site's discs light on hover.
+        nodes.append(
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r + 4}" fill="#6957d8" opacity="0.16"/>'
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="none" stroke="#5943c0" stroke-width="2.5" opacity="0">'
+            f'<animate attributeName="r" values="{r};{r};{r + 9};{r + 9}" keyTimes="0;{i / len(GRAPH):.3f};{(i + 0.9) / len(GRAPH):.3f};1" dur="{cycle:.1f}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;{i / len(GRAPH):.3f};{(i + 0.05) / len(GRAPH):.3f};{(i + 0.9) / len(GRAPH):.3f};1" dur="{cycle:.1f}s" repeatCount="indefinite"/></circle>'
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="#5943c0"/>'
+            f'<g transform="translate({x - 8.6:.1f} {y - 8.6:.1f}) scale({17.2 / 24:.3f})" fill="none" stroke="#fbf8f1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{icon}</g>'
+            f'<text x="{x:.1f}" y="{y + r + 19:.1f}" text-anchor="middle" font-family="{SERIF}" font-size="16" fill="{t["ink"]}" '
+            f'stroke="{halo}" stroke-width="4" stroke-linejoin="round" paint-order="stroke">{label}</text>'
+        )
+    rings = "".join(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{rr}" fill="none" stroke="{t["ink"]}" stroke-opacity="{0.07 - rr / 4000:.3f}"/>' for rr in range(26, 170, 26))
+    core = (f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="120" fill="url(#halo)"><animate attributeName="r" values="110;132;110" dur="11s" repeatCount="indefinite"/></circle>{rings}'
+            f'<text x="{cx:.1f}" y="{cy + 8:.1f}" text-anchor="middle" font-family="{SERIF}" font-size="46" letter-spacing="-1.4" fill="{t["ink"]}" '
+            f'stroke="{halo}" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Lumist</text>'
+            f'<text x="{cx:.1f}" y="{cy + 26:.1f}" text-anchor="middle" font-family="{MONO}" font-size="9.5" letter-spacing="2.4" fill="{t["ink"]}" '
+            f'stroke="{halo}" stroke-width="4" paint-order="stroke">THE VALUE GRAPH</text>')
+    return cx, cy, f'{core}{"".join(edges)}{"".join(dots)}{"".join(sats)}{"".join(nodes)}'
+
+
 def hero(t):
     w, h = 1200, 320
-    hx, hy, size = 930, 172, 84
-    rng = random.Random(7)
-    stars = "".join(
-        f'<circle cx="{rng.uniform(620, 1190):.0f}" cy="{rng.uniform(10, 310):.0f}" r="{rng.choice([0.8, 1, 1.3, 1.6])}" fill="{t["accent"]}" opacity="0.15">'
-        f'<animate attributeName="opacity" values="0.1;0.6;0.1" dur="{rng.uniform(2.5, 6):.1f}s" begin="{rng.uniform(0, 5):.1f}s" repeatCount="indefinite"/></circle>'
-        for _ in range(50)
-    )
-    spokes, pulses, badges, apps = [], [], [], []
-    for i, ((slug, name, colour, num, phase, _), angle) in enumerate(zip(PRODUCTS, (270, 150, 30))):
-        ca, sa = math.cos(math.radians(angle)), math.sin(math.radians(angle))
-        ix, iy = hx + ca * 120, hy + sa * 60
-        ox, oy = hx + ca * 215, hy + sa * 104
-        spokes.append(f'<line x1="{hx}" y1="{hy}" x2="{ox:.0f}" y2="{oy:.0f}" stroke="{t["accent"]}" stroke-width="1.3" stroke-dasharray="3 5" opacity="0.5"/>')
-        # One signal per phase, in order: hub -> phase -> product, so the loop reads Discover, Empower, Build.
-        kt, vals = keys_on(i, 3, 0.02)
-        pulses.append(
-            f'<circle r="4" fill="{colour}" opacity="0"><animateMotion path="M{hx} {hy} L{ox:.0f} {oy:.0f}" keyPoints="0;0;1;1" keyTimes="0;{i / 3:.3f};{(i + 0.8) / 3:.3f};1" calcMode="linear" dur="7.5s" repeatCount="indefinite"/>'
-            f'<animate attributeName="opacity" values="{";".join(vals)}" keyTimes="{kt}" dur="7.5s" repeatCount="indefinite"/></circle>'
-        )
-        bw = 128
-        badges.append(
-            f'<g><rect x="{ix - bw / 2:.0f}" y="{iy - 14:.0f}" width="{bw}" height="28" rx="14" fill="{t["tile"]}" stroke="{t["line"]}"/>'
-            f'<rect x="{ix - bw / 2:.0f}" y="{iy - 14:.0f}" width="{bw}" height="28" rx="14" fill="none" stroke="{colour}" stroke-width="2" opacity="0">'
-            f'<animate attributeName="opacity" values="{";".join(vals)}" keyTimes="{kt}" dur="7.5s" repeatCount="indefinite"/></rect>'
-            f'<text x="{ix:.0f}" y="{iy + 4.5:.0f}" text-anchor="middle" font-family="{MONO}" font-size="12" letter-spacing="1.5" fill="{t["accent"]}">{num} {phase}</text></g>'
-        )
-        label_y = oy - 30 if angle == 270 else oy + 38
-        apps.append(
-            f'<g><animateTransform attributeName="transform" type="translate" values="0 2;0 -3;0 2" dur="4s" begin="{-i * 1.3:.1f}s" repeatCount="indefinite"/>'
-            f'<circle cx="{ox:.0f}" cy="{oy:.0f}" r="26" fill="{colour}" opacity="0.25"><animate attributeName="r" values="22;30;22" dur="3s" begin="{-i:.0f}s" repeatCount="indefinite"/></circle>'
-            f'<clipPath id="ic{i}"><rect x="{ox - 18:.0f}" y="{oy - 18:.0f}" width="36" height="36" rx="9"/></clipPath>'
-            f'<image href="{data_uri(ASSETS / "apps" / f"{slug}.png")}" x="{ox - 18:.0f}" y="{oy - 18:.0f}" width="36" height="36" clip-path="url(#ic{i})"/>'
-            f'<text x="{ox:.0f}" y="{label_y:.0f}" text-anchor="middle" font-family="{SANS}" font-size="15" font-weight="700" fill="{t["ink"]}">{name}</text></g>'
-        )
-    rays = "".join(
-        f'<path d="{d}" fill="{fill}" transform-origin="14 227"><animateTransform attributeName="transform" type="scale" values="0;0;1;1;0" '
-        f'keyTimes="0;{0.08 + i * 0.08:.2f};{0.16 + i * 0.08:.2f};0.9;1" dur="6s" repeatCount="indefinite"/></path>'
-        for i, (d, fill) in enumerate(RAYS)
-    )
+    cx, cy, graph = value_graph(t, 736, 16, 0.43)
     body = f"""<defs>
       <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0" stop-color="#2866f6"/><stop offset="0.5" stop-color="#6957d8"/><stop offset="1" stop-color="#6ebcf0"/>
         <animateTransform attributeName="gradientTransform" type="translate" values="-0.5 0;0.5 0;-0.5 0" dur="10s" repeatCount="indefinite"/>
       </linearGradient>
-      <radialGradient id="halo"><stop offset="0" stop-color="{t["glow"]}" stop-opacity="0.7"/><stop offset="1" stop-color="{t["glow"]}" stop-opacity="0"/></radialGradient>
+      <radialGradient id="halo"><stop offset="0" stop-color="#afa3ff" stop-opacity="0.22"/><stop offset="0.55" stop-color="#afa3ff" stop-opacity="0.08"/><stop offset="1" stop-color="#afa3ff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="fadeg" cx="{cx / w:.3f}" cy="0.5" r="0.45"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+      <mask id="hexfade"><rect width="{w}" height="{h}" fill="url(#fadeg)"/></mask>
     </defs>
-    {stars}
-    {"".join(spokes)}
-    {"".join(pulses)}
-    <circle cx="{hx}" cy="{hy}" r="70" fill="url(#halo)"><animate attributeName="r" values="58;80;58" dur="6s" repeatCount="indefinite"/></circle>
-    <g transform="translate({hx - size / 2} {hy - size / 2}) scale({size / 512})">{MARK.format(rays=rays)}</g>
-    {"".join(badges)}
-    {"".join(apps)}
+    {hexes(t, 620, w, h, cx, cy)}
+    {graph}
     {eyebrow(64, 70, "LUMIST LABS · APPLIED AI", t, "start")}
     <text font-family="{SERIF}" font-size="56" letter-spacing="-1.6" fill="{t["ink"]}"><tspan x="62" y="136">Applied AI starts</tspan><tspan x="62" y="196">with your people.</tspan></text>
     <rect x="64" y="218" width="300" height="5" rx="2.5" fill="url(#sweep)"/>
     {lines(64, 258, ["Strategy, governance, custom software and", "hands-on training for mid-market companies."], 19, 27, t["muted"])}"""
-    return frame(w, h, t, body)
+    return frame(w, h, t, body, glow=0.12)
 
 
 def bet(t):
