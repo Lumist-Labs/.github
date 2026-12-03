@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="290" viewBox="0 0 1040 290">
+  <defs>
+    <clipPath id="card"><rect width="1040" height="290" rx="20"/></clipPath>
+    <radialGradient id="light" cx="0.5" cy="0" r="0.8">
+      <stop offset="0" stop-color="#5943c0" stop-opacity="0.3"/><stop offset="1" stop-color="#5943c0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1040" height="290" fill="#0f1217"/>
+    <rect width="1040" height="290" fill="url(#light)"/>
+    <text x="520.0" y="44" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" letter-spacing="3.5" fill="#afa3ff">WHO WE WORK WITH</text>
+    <text x="520.0" y="90" text-anchor="middle" font-family="'Source Serif 4', 'Iowan Old Style', Georgia, serif" font-size="32" letter-spacing="-0.6" fill="#f3efe6">Leaders, and the investors who back them.</text>
+    <rect x="32.0" y="116" width="312" height="148" rx="16" fill="#161a21" stroke="#262b35"/>
+    <rect x="32.0" y="116" width="312" height="148" rx="16" fill="none" stroke="#afa3ff" stroke-width="2" opacity="0">
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0.000;0.040;0.293;0.333;1.000" dur="9s" repeatCount="indefinite"/></rect>
+    <text x="56.0" y="148" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="2.5" fill="#afa3ff">AUDIENCE 01</text>
+    <text x="55.0" y="180" font-family="'Source Serif 4', 'Iowan Old Style', Georgia, serif" font-size="26" letter-spacing="-0.4" fill="#f3efe6">Company Leaders</text>
+    <text y="208" font-family="Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#a7a9a8" text-anchor="start" ><tspan x="56.0" dy="0">CEOs, COOs, CFOs and functional</tspan><tspan x="56.0" dy="20">leaders at mid-market and</tspan><tspan x="56.0" dy="20">small-enterprise companies.</tspan></text>
+    <rect x="364.0" y="116" width="312" height="148" rx="16" fill="#161a21" stroke="#262b35"/>
+    <rect x="364.0" y="116" width="312" height="148" rx="16" fill="none" stroke="#afa3ff" stroke-width="2" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0.000;0.333;0.373;0.627;0.667;1.000" dur="9s" repeatCount="indefinite"/></rect>
+    <text x="388.0" y="148" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="2.5" fill="#afa3ff">AUDIENCE 02</text>
+    <text x="387.0" y="180" font-family="'Source Serif 4', 'Iowan Old Style', Georgia, serif" font-size="26" letter-spacing="-0.4" fill="#f3efe6">Sponsors</text>
+    <text y="208" font-family="Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#a7a9a8" text-anchor="start" ><tspan x="388.0" dy="0">PE general partners and deal</tspan><tspan x="388.0" dy="20">teams choosing where to</tspan><tspan x="388.0" dy="20">fund next.</tspan></text>
+    <rect x="696.0" y="116" width="312" height="148" rx="16" fill="#161a21" stroke="#262b35"/>
+    <rect x="696.0" y="116" width="312" height="148" rx="16" fill="none" stroke="#afa3ff" stroke-width="2" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0.000;0.667;0.707;0.960;1.000" dur="9s" repeatCount="indefinite"/></rect>
+    <text x="720.0" y="148" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="2.5" fill="#afa3ff">AUDIENCE 03</text>
+    <text x="719.0" y="180" font-family="'Source Serif 4', 'Iowan Old Style', Georgia, serif" font-size="26" letter-spacing="-0.4" fill="#f3efe6">Operating Partners</text>
+    <text y="208" font-family="Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#a7a9a8" text-anchor="start" ><tspan x="720.0" dy="0">PE operating partners</tspan><tspan x="720.0" dy="20">coordinating the</tspan><tspan x="720.0" dy="20">transformation playbook.</tspan></text>
+  </g>
+</svg>
